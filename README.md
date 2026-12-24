@@ -1,6 +1,6 @@
 # Sonnenhaus for Home Assistant
 
-Connects Home Assistant with [Sonnenhaus](https://github.com/yniverz), a page of its own for a house with solar power and a battery.
+Connects Home Assistant with Sonnenhaus, a page of its own for a house with solar power and a battery. (Sonnenhaus itself isn't public.)
 
 - **Sensors:** solar, house, grid and battery power, battery level, energy counters for the energy dashboard, and what is being steered.
 - **Values for automations:** Sonnenhaus names the values its automations need, such as the power of a wallbox. Here you pick an entity for each.
