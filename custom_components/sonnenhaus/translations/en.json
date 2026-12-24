@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Sonnenhaus",
+        "description": "In Sonnenhaus, open Automation and choose Connect Home Assistant. It shows you the address and the access key.",
+        "data": {
+          "url": "Address",
+          "api_key": "Access key"
+        },
+        "data_description": {
+          "url": "The one Sonnenhaus shows you, with http:// or https:// and the port",
+          "api_key": "Starts with sh_ and is only shown once."
+        }
+      },
+      "values": {
+        "title": "Values for Sonnenhaus",
+        "description": "Your automations in Sonnenhaus need these values. Pick an entity for each. You can leave one empty and add it later under Configure."
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "data": {
+          "url": "Address",
+          "api_key": "Access key"
+        },
+        "data_description": {
+          "url": "The one Sonnenhaus shows you, with http:// or https:// and the port",
+          "api_key": "Starts with sh_ and is only shown once."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access key needed",
+        "description": "Sonnenhaus no longer accepts the access key. Create a new one there under Automation.",
+        "data": {
+          "api_key": "Access key"
+        },
+        "data_description": {
+          "api_key": "Starts with sh_ and is only shown once."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Sonnenhaus doesn't answer at this address.",
+      "invalid_auth": "Sonnenhaus doesn't accept this access key.",
+      "url": "Please enter an address that starts with http:// or https://."
+    },
+    "abort": {
+      "already_configured": "This Sonnenhaus is already connected.",
+      "reauth_successful": "Saved.",
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Values for Sonnenhaus",
+        "description": "Your automations in Sonnenhaus need these values. Pick an entity for each. You can leave one empty and add it later under Configure."
+      }
+    },
+    "abort": {
+      "cannot_connect": "Sonnenhaus doesn't answer at this address.",
+      "no_values": "Sonnenhaus doesn't need any values yet. Add them there first: Automation, Values from outside."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "solar_power": {
+        "name": "Solar power"
+      },
+      "house_power": {
+        "name": "House consumption"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "solar_energy": {
+        "name": "Solar energy"
+      },
+      "grid_import_energy": {
+        "name": "Energy bought"
+      },
+      "grid_export_energy": {
+        "name": "Energy sold"
+      },
+      "battery_charged_energy": {
+        "name": "Battery energy charged"
+      },
+      "battery_discharged_energy": {
+        "name": "Battery energy discharged"
+      },
+      "steering": {
+        "name": "Steering",
+        "state": {
+          "auto": "Automatic",
+          "charge": "Charging the battery",
+          "discharge": "Discharging the battery",
+          "rest": "Battery rests",
+          "deliver": "Inverter delivers",
+          "take": "Inverter takes in"
+        }
+      }
+    },
+    "binary_sensor": {
+      "inverter": {
+        "name": "Inverter"
+      }
+    }
+  },
+  "exceptions": {
+    "no_connection": {
+      "message": "Sonnenhaus didn't answer: {error}"
+    }
+  },
+  "issues": {
+    "values_missing": {
+      "title": "Sonnenhaus is missing values",
+      "description": "Automations in {title} need values that no entity has been picked for yet: {names}.\n\nGo to Settings, Devices & services, Sonnenhaus, Configure. Until then these automations pause."
+    }
+  }
+}

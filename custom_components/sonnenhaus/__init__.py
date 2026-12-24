@@ -1,0 +1,28 @@
+"""Sonnenhaus: solar values, inputs for its automations, and switches for them."""
+
+from __future__ import annotations
+
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
+
+from .const import DOMAIN
+from .coordinator import SonnenhausConfigEntry, SonnenhausCoordinator
+
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SonnenhausConfigEntry) -> bool:
+    """Connect to one Sonnenhaus."""
+    coordinator = SonnenhausCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    coordinator.follow()
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: SonnenhausConfigEntry) -> bool:
+    """Nothing has to be said to Sonnenhaus: values expire there by themselves."""
+    ir.async_delete_issue(hass, DOMAIN, f"values_{entry.entry_id}")
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

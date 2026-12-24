@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "sensor": {
+      "solar_power": { "default": "mdi:solar-power" },
+      "house_power": { "default": "mdi:home-lightning-bolt" },
+      "grid_power": { "default": "mdi:transmission-tower" },
+      "battery_power": { "default": "mdi:home-battery" },
+      "steering": { "default": "mdi:steering" }
+    },
+    "switch": { "automation": { "default": "mdi:robot" } }
+  }
+}

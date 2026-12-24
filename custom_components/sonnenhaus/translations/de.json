@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sonnenhaus verbinden",
+        "description": "Öffne in Sonnenhaus die Seite Automation und wähle Home Assistant verbinden. Dort siehst du Adresse und Zugangsschlüssel.",
+        "data": {
+          "url": "Adresse",
+          "api_key": "Zugangsschlüssel"
+        },
+        "data_description": {
+          "url": "Die, die Sonnenhaus dir anzeigt, mit http:// oder https:// und dem Port",
+          "api_key": "Beginnt mit sh_ und wird nur einmal gezeigt."
+        }
+      },
+      "values": {
+        "title": "Werte für Sonnenhaus",
+        "description": "Deine Automationen in Sonnenhaus brauchen diese Werte. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "url": "Adresse",
+          "api_key": "Zugangsschlüssel"
+        },
+        "data_description": {
+          "url": "Die, die Sonnenhaus dir anzeigt, mit http:// oder https:// und dem Port",
+          "api_key": "Beginnt mit sh_ und wird nur einmal gezeigt."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuer Zugangsschlüssel nötig",
+        "description": "Sonnenhaus nimmt den Zugangsschlüssel nicht mehr an. Erstelle dort unter Automation einen neuen.",
+        "data": {
+          "api_key": "Zugangsschlüssel"
+        },
+        "data_description": {
+          "api_key": "Beginnt mit sh_ und wird nur einmal gezeigt."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein Sonnenhaus.",
+      "invalid_auth": "Sonnenhaus nimmt diesen Zugangsschlüssel nicht an.",
+      "url": "Bitte gib eine Adresse ein, die mit http:// oder https:// beginnt."
+    },
+    "abort": {
+      "already_configured": "Dieses Sonnenhaus ist schon verbunden.",
+      "reauth_successful": "Gespeichert.",
+      "reconfigure_successful": "Gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Werte für Sonnenhaus",
+        "description": "Deine Automationen in Sonnenhaus brauchen diese Werte. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
+      }
+    },
+    "abort": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein Sonnenhaus.",
+      "no_values": "Sonnenhaus braucht noch keine Werte. Leg sie zuerst dort an: Automation, Werte von außen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "solar_power": {
+        "name": "Solarleistung"
+      },
+      "house_power": {
+        "name": "Hausverbrauch"
+      },
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "battery_power": {
+        "name": "Akkuleistung"
+      },
+      "solar_energy": {
+        "name": "Solarenergie"
+      },
+      "grid_import_energy": {
+        "name": "Energie gekauft"
+      },
+      "grid_export_energy": {
+        "name": "Energie verkauft"
+      },
+      "battery_charged_energy": {
+        "name": "Akku geladen"
+      },
+      "battery_discharged_energy": {
+        "name": "Akku entladen"
+      },
+      "steering": {
+        "name": "Steuerung",
+        "state": {
+          "auto": "Automatik",
+          "charge": "Akku wird geladen",
+          "discharge": "Akku wird entladen",
+          "rest": "Akku ruht",
+          "deliver": "Wechselrichter gibt ab",
+          "take": "Wechselrichter nimmt auf"
+        }
+      }
+    },
+    "binary_sensor": {
+      "inverter": {
+        "name": "Wechselrichter"
+      }
+    }
+  },
+  "exceptions": {
+    "no_connection": {
+      "message": "Sonnenhaus hat nicht geantwortet: {error}"
+    }
+  },
+  "issues": {
+    "values_missing": {
+      "title": "Sonnenhaus fehlen Werte",
+      "description": "Automationen in {title} brauchen Werte, für die noch keine Entität gewählt ist: {names}.\n\nGeh auf Einstellungen, Geräte & Dienste, Sonnenhaus, Konfigurieren. Bis dahin pausieren diese Automationen."
+    }
+  }
+}
