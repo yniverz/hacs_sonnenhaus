@@ -6,7 +6,7 @@ from typing import Any, override
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SonnenhausConfigEntry, SonnenhausCoordinator
@@ -20,8 +20,21 @@ async def async_setup_entry(
     entry: SonnenhausConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add both."""
-    async_add_entities([Online(entry.runtime_data), Problem(entry.runtime_data)])
+    """Add them."""
+    coordinator = entry.runtime_data
+    async_add_entities([Online(coordinator), Problem(coordinator)])
+    known = False
+
+    @callback
+    def update() -> None:
+        """Sonnenhaus says this since 0.8."""
+        nonlocal known
+        if not known and coordinator.data["now"].get("off_grid") is not None:
+            known = True
+            async_add_entities([PowerCut(coordinator)])
+
+    update()
+    entry.async_on_unload(coordinator.async_add_listener(update))
 
 
 class Online(SonnenhausEntity, BinarySensorEntity):
@@ -60,3 +73,18 @@ class Problem(SonnenhausEntity, BinarySensorEntity):
     @override
     def extra_state_attributes(self) -> dict[str, Any]:
         return {"messages": self.coordinator.data["problems"]}
+
+
+class PowerCut(SonnenhausEntity, BinarySensorEntity):
+    """The grid is down and the inverter supplies the house on its own."""
+
+    _attr_translation_key = "power_cut"
+
+    def __init__(self, coordinator: SonnenhausCoordinator) -> None:
+        """Only the key is special."""
+        super().__init__(coordinator, "power_cut")
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        return self.coordinator.data["now"].get("off_grid")

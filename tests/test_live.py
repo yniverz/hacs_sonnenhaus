@@ -96,6 +96,11 @@ async def test_everything(hass, server):
     assert abs(float(state("sensor.sonnenhaus_solar_power")) - live["pv"]) < 50
     assert float(state("sensor.sonnenhaus_battery")) == pytest.approx(live["soc"], abs=0.5)
     assert float(state("sensor.sonnenhaus_solar_energy")) > 1000
+    assert float(state("sensor.sonnenhaus_stored_energy")) == pytest.approx(live["battery_kwh"] * live["soc"] / 100, abs=0.2)
+    assert float(state("sensor.sonnenhaus_backup_power")) == 0 and abs(float(state("sensor.sonnenhaus_inverter_power")) - live["inverter"]) < 50
+    strings = (await page("GET", "/live"))["inverters"][0]["reading"]["mppt"]
+    assert [float(state(f"sensor.sonnenhaus_string_{n}_power")) for n in (1, 2, 3)] == pytest.approx([x["w"] for x in strings], abs=20)
+    assert state("binary_sensor.sonnenhaus_power_cut") == "off"
     assert state("binary_sensor.sonnenhaus_inverter") == "on" and state("sensor.sonnenhaus_steering") == "auto"
 
     # the values have arrived, in watts; nobody has switched it on yet

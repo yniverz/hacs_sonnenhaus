@@ -1,10 +1,17 @@
 {
   "entity": {
+    "binary_sensor": {
+      "power_cut": { "default": "mdi:transmission-tower", "state": { "on": "mdi:transmission-tower-off" } }
+    },
     "sensor": {
       "solar_power": { "default": "mdi:solar-power" },
       "house_power": { "default": "mdi:home-lightning-bolt" },
       "grid_power": { "default": "mdi:transmission-tower" },
       "battery_power": { "default": "mdi:home-battery" },
+      "inverter_power": { "default": "mdi:sine-wave" },
+      "backup_power": { "default": "mdi:power-plug-battery" },
+      "string_power": { "default": "mdi:solar-panel" },
+      "inverter_string_power": { "default": "mdi:solar-panel" },
       "steering": { "default": "mdi:steering" }
     },
     "switch": { "automation": { "default": "mdi:robot" } }

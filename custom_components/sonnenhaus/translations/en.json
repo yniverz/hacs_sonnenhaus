@@ -91,6 +91,21 @@
       "battery_discharged_energy": {
         "name": "Battery energy discharged"
       },
+      "inverter_power": {
+        "name": "Inverter power"
+      },
+      "backup_power": {
+        "name": "Backup power"
+      },
+      "stored_energy": {
+        "name": "Stored energy"
+      },
+      "string_power": {
+        "name": "String {number} power"
+      },
+      "inverter_string_power": {
+        "name": "Inverter {inverter} string {number} power"
+      },
       "steering": {
         "name": "Steering",
         "state": {
@@ -106,6 +121,9 @@
     "binary_sensor": {
       "inverter": {
         "name": "Inverter"
+      },
+      "power_cut": {
+        "name": "Power cut"
       }
     }
   },

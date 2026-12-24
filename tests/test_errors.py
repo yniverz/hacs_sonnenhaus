@@ -147,3 +147,34 @@ async def test_asks_for_missing_values(hass, aioclient_mock):
     assert entry.options == {"values": {"car": "sensor.car"}}
     assert not [i for (d, i) in ir.async_get(hass).issues if d == "sonnenhaus"]
     assert aioclient_mock.mock_calls[-1][2]["values"] == {"car": None}, "the entity doesn't exist: say so"
+
+
+async def test_later_sensors(hass, aioclient_mock):
+    """An older Sonnenhaus doesn't send them, and an inverter may not know its backup output."""
+    entry = await start(hass, aioclient_mock)
+    assert hass.states.get("sensor.house_solar_power").state == "1000"
+    assert not [s for s in hass.states.async_entity_ids("sensor") if "string" in s or "backup" in s or "stored" in s or "inverter" in s]
+
+    async def now(strings, stored=10.2, **more):
+        aioclient_mock.clear_requests()
+        a = answer(strings=strings, stored=stored)
+        a["now"].update(more)
+        aioclient_mock.post(REMOTE, json=a)
+        await later(hass)
+
+    one = [{"inverter": "1", "nr": 1, "w": 1200}, {"inverter": "1", "nr": 2, "w": 0}]
+    await now(one, inverter=-20, backup=None)
+    state = lambda e: hass.states.get(f"sensor.house_{e}").state
+    assert [state(e) for e in ("inverter_power", "stored_energy", "string_1_power", "string_2_power")] == ["-20", "10.2", "1200", "0"]
+    assert hass.states.get("sensor.house_backup_power") is None
+    assert hass.states.get("binary_sensor.house_power_cut") is None
+    await now(one, inverter=0, backup=0, off_grid=False)
+    cut = lambda: hass.states.get("binary_sensor.house_power_cut").state
+    assert state("backup_power") == "0" and cut() == "off"
+    await now(one, inverter=0, backup=1480, off_grid=True)
+    assert state("backup_power") == "1480" and cut() == "on"
+    # the inverter doesn't answer: no value is not 0, or the end of a power cut would be announced
+    await now([{"inverter": "1", "nr": 1, "w": None}], stored=None, inverter=None, backup=None, off_grid=None)
+    assert cut() == "unknown"
+    assert [state(e) for e in ("backup_power", "inverter_power", "stored_energy", "string_1_power", "string_2_power")] == ["unknown"] * 5
+    assert await hass.config_entries.async_unload(entry.entry_id)

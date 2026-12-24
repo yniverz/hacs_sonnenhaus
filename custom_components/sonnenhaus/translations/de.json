@@ -91,6 +91,21 @@
       "battery_discharged_energy": {
         "name": "Akku entladen"
       },
+      "inverter_power": {
+        "name": "Wechselrichterleistung"
+      },
+      "backup_power": {
+        "name": "Notstromleistung"
+      },
+      "stored_energy": {
+        "name": "Gespeicherte Energie"
+      },
+      "string_power": {
+        "name": "String {number} Leistung"
+      },
+      "inverter_string_power": {
+        "name": "Wechselrichter {inverter} String {number} Leistung"
+      },
       "steering": {
         "name": "Steuerung",
         "state": {
@@ -106,6 +121,9 @@
     "binary_sensor": {
       "inverter": {
         "name": "Wechselrichter"
+      },
+      "power_cut": {
+        "name": "Stromausfall"
       }
     }
   },
