@@ -71,6 +71,15 @@ class SonnenhausCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.sources: dict[str, str] = dict(entry.options.get(CONF_VALUES, {}))
         self._kinds: dict[str, str] = {}
+        self._picture: tuple[str, bytes] | None = None
+
+    async def picture(self) -> tuple[str, bytes]:
+        """Return the 3D house for the card, and ask every time whether there is a newer one."""
+        new = await self.api.picture(self._picture[0] if self._picture else None)
+        if new:
+            self._picture = new
+        assert self._picture  # without one, no tag was sent, so there is a new one
+        return self._picture
 
     def values(self) -> dict[str, float | None]:
         """Return what Sonnenhaus wants to know, from the entities picked for it."""

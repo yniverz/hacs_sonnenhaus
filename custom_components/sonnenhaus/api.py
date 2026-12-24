@@ -1,4 +1,4 @@
-"""The one call Sonnenhaus offers to other programs."""
+"""What Sonnenhaus offers to other programs."""
 
 from __future__ import annotations
 
@@ -16,6 +16,10 @@ class SonnenhausError(Exception):
 
 class SonnenhausAuthError(SonnenhausError):
     """The access key isn't valid (any more)."""
+
+
+class SonnenhausNoHouse(SonnenhausError):
+    """There is no 3D house, or Sonnenhaus is older than 0.10."""
 
 
 class SonnenhausApi:
@@ -54,3 +58,22 @@ class SonnenhausApi:
         if not isinstance(data, dict) or data.get("api") != 1:
             raise SonnenhausError("this isn't a Sonnenhaus that fits this integration")
         return data
+
+    async def picture(self, tag: str | None = None) -> tuple[str, bytes] | None:
+        """Return the 3D house with the code that draws it, and its tag. None: it is still the one with this tag."""
+        headers = {"Authorization": f"Bearer {self._key}"}
+        if tag:
+            headers["If-None-Match"] = tag
+        try:
+            async with self._session.get(
+                f"{self._url}/house", headers=headers, timeout=TIMEOUT, allow_redirects=False
+            ) as answer:
+                if answer.status == 304:
+                    return None
+                if answer.status in (401, 404):  # an old Sonnenhaus answers like to a stranger
+                    raise SonnenhausNoHouse("there is no 3D house")
+                if answer.status != 200:
+                    raise SonnenhausError(f"answered with status {answer.status}")
+                return answer.headers.get("ETag", ""), await answer.read()
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            raise SonnenhausError(str(err) or type(err).__name__) from err
