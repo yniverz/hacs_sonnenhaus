@@ -71,7 +71,7 @@ async def test_everything(hass, server):
     await page("POST", "/automations", {
         "rev": 0, "next": 0,
         "inputs": [{"key": "car", "name": "Wallbox", "kind": "power", "unit": "W"}, {"key": "cheap", "name": "Cheap", "kind": "switch"}],
-        "automations": [{"id": 0, "name": "Cars from the grid", "inverter": "1", "state": "test", "delay": 0, "do": "deliver", "at_least": 0, "at_most": 5000, "remote": True,
+        "automations": [{"id": 0, "name": "Cars from the grid", "inverter": "1", "state": "test", "delay": 0, "do": "ac", "at_least": 0, "at_most": 5000, "remote": True,
                          "when": [{"left": {"base": 0, "terms": [{"value": "in.cheap", "factor": 1}]}, "below": False, "right": {"base": 0.5, "terms": []}}],
                          "w": {"base": 0, "terms": [{"value": "house", "factor": 1}, {"value": "in.car", "factor": -1}]}}]})
     hass.states.async_set("sensor.wallbox", "1.2", {"unit_of_measurement": "kW"})
