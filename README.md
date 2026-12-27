@@ -56,3 +56,13 @@ means: that code runs in your Home Assistant page, so connect only a Sonnenhaus 
 ## Tests
 
 `pip install -r requirements_test.txt`, then `pytest`. `SONNENHAUS_BIN=/path/to/sonnenhaus pytest` also runs everything against the real program in demo mode.
+
+## New version
+
+Raise `version` in `custom_components/sonnenhaus/manifest.json`, commit, then push the commit and a tag with the same number:
+
+```bash
+git tag v1.2.3 && git push origin main v1.2.3
+```
+
+GitHub makes the release from it, with the commits since the last version as notes. If tag and version differ, there is no release.
