@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from http import HTTPStatus
 from pathlib import Path
+import re
 from typing import Any
 
 from aiohttp import web
@@ -27,6 +28,8 @@ from .const import DOMAIN, SIGNAL_READY
 from .coordinator import SonnenhausConfigEntry
 
 CARD_URL = f"/{DOMAIN}/card.js"
+STILL = re.compile(r"[a-z0-9-]{1,40}\.(jpg|png|json)")
+TYPES = {"jpg": "image/jpeg", "png": "image/png", "json": "application/json"}
 # what opens when somebody taps a number
 ENTITIES = {
     "solar": "solar_power",
@@ -43,6 +46,7 @@ async def async_setup_card(hass: HomeAssistant) -> None:
         [StaticPathConfig(CARD_URL, str(path), cache_headers=False)]
     )
     hass.http.register_view(PictureView)
+    hass.http.register_view(StillView)
     websocket_api.async_register_command(hass, live)
     if "frontend" in hass.config.components:
         version = (await async_get_integration(hass, DOMAIN)).version
@@ -83,6 +87,32 @@ class PictureView(HomeAssistantView):
         answer = web.Response(body=body, content_type="application/json", headers=headers)
         answer.enable_compression()
         return answer
+
+
+class StillView(HomeAssistantView):
+    """Ready-made pictures of the house, for devices that can't draw it."""
+
+    url = f"/api/{DOMAIN}/stills/{{entry_id}}/{{name}}"
+    name = f"api:{DOMAIN}:stills"
+
+    async def get(self, request: web.Request, entry_id: str, name: str) -> web.Response:
+        """Pass one on. Nothing is kept here, the browser does that."""
+        if not (kind := STILL.fullmatch(name)):
+            return self.json_message("no such picture", HTTPStatus.NOT_FOUND)
+        if (entry := _entry(request.app[KEY_HASS], entry_id)) is None:
+            return self.json_message("not connected", HTTPStatus.SERVICE_UNAVAILABLE)
+        known = request.headers.get("If-None-Match", "").removeprefix("W/")
+        try:
+            new = await entry.runtime_data.api.still(name, known or None)
+        except SonnenhausNoHouse:
+            return self.json_message("no such picture", HTTPStatus.NOT_FOUND)
+        except SonnenhausError as err:
+            return self.json_message(str(err), HTTPStatus.BAD_GATEWAY)
+        headers = {"Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff"}
+        if new is None:
+            return web.Response(status=HTTPStatus.NOT_MODIFIED, headers={**headers, "ETag": known})
+        tag, body = new
+        return web.Response(body=body, content_type=TYPES[kind[1]], headers={**headers, "ETag": tag})
 
 
 @websocket_api.websocket_command(

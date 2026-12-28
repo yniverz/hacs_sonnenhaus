@@ -45,10 +45,14 @@ sections:
 | Option | |
 |---|---|
 | `headline` | `false` hides the text at the top |
+| `pictures` | `true` always shows ready-made pictures instead of 3D, for slow tablets |
 | `height` | in pixels; without it, it fits the view |
 | `entry_id` | only if there are several Sonnenhaus |
 
 Drag to turn, two fingers or Ctrl + wheel to zoom, tap a number for its history. The sun follows the place set in Home Assistant.
+
+Devices that can't draw the house in 3D show ready-made pictures of it (Sonnenhaus 0.17 or newer). A computer makes them when somebody opens the
+page of Sonnenhaus there; until then, such devices show the numbers only. The flows are missing in the pictures.
 
 The house and the code that draws it come from your Sonnenhaus, through Home Assistant, and only for people who are signed in there. That also
 means: that code runs in your Home Assistant page, so connect only a Sonnenhaus you trust. This repository contains no house.

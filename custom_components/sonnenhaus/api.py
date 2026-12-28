@@ -77,3 +77,22 @@ class SonnenhausApi:
                 return answer.headers.get("ETag", ""), await answer.read()
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise SonnenhausError(str(err) or type(err).__name__) from err
+
+    async def still(self, name: str, tag: str | None = None) -> tuple[str, bytes] | None:
+        """Return a ready-made picture of the house and its tag. None: it is still the one with this tag."""
+        headers = {"Authorization": f"Bearer {self._key}"}
+        if tag:
+            headers["If-None-Match"] = tag
+        try:
+            async with self._session.get(
+                f"{self._url}/stills/{name}", headers=headers, timeout=TIMEOUT, allow_redirects=False
+            ) as answer:
+                if answer.status == 304:
+                    return None
+                if answer.status in (401, 404):  # none yet, or a Sonnenhaus older than 0.17
+                    raise SonnenhausNoHouse("there is no such picture")
+                if answer.status != 200:
+                    raise SonnenhausError(f"answered with status {answer.status}")
+                return answer.headers.get("ETag", ""), await answer.read()
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            raise SonnenhausError(str(err) or type(err).__name__) from err

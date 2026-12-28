@@ -45,6 +45,31 @@ async def test_no_house(hass, aioclient_mock, hass_client, status, want):
     assert not hass.config_entries.flow.async_progress()
 
 
+async def test_pictures(hass, aioclient_mock, hass_client, hass_client_no_auth):
+    """Ready-made pictures are passed on, only pictures, and only to people who are signed in."""
+    entry = await start(hass, aioclient_mock)
+    person, path = await hass_client(), f"/api/sonnenhaus/stills/{entry.entry_id}"
+    assert (await (await hass_client_no_auth()).get(f"{path}/noon.jpg")).status == 401
+    aioclient_mock.get(f"{URL}/api/remote/stills/noon.jpg", content=b"abc", headers={"ETag": '"1"', "Content-Type": "text/html"})
+    r = await person.get(f"{path}/noon.jpg")
+    assert r.status == 200 and await r.read() == b"abc" and r.headers["Content-Type"] == "image/jpeg" and r.headers["ETag"] == '"1"' and "private" in r.headers["Cache-Control"]
+    assert aioclient_mock.mock_calls[-1][3]["Authorization"] == "Bearer sh_x"
+    calls = len(aioclient_mock.mock_calls)
+    for name in ("noon.html", "Noon.jpg", "..%2Fhouse", "a.b.jpg"):
+        assert (await person.get(f"{path}/{name}")).status in (400, 404)  # 400: Home Assistant's own filter
+    assert len(aioclient_mock.mock_calls) == calls
+    assert (await person.get("/api/sonnenhaus/stills/other/noon.jpg")).status == 503
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{URL}/api/remote/stills/noon.jpg", status=304)
+    r = await person.get(f"{path}/noon.jpg", headers={"If-None-Match": '"1"'})
+    assert r.status == 304 and r.headers["ETag"] == '"1"' and aioclient_mock.mock_calls[-1][3]["If-None-Match"] == '"1"'
+    for status, want in ((404, 404), (401, 404), (500, 502)):
+        aioclient_mock.clear_requests()
+        aioclient_mock.get(f"{URL}/api/remote/stills/noon.jpg", status=status)
+        assert (await person.get(f"{path}/noon.jpg")).status == want
+    assert not hass.config_entries.flow.async_progress()
+
+
 async def test_live(hass, aioclient_mock, hass_ws_client):
     entry = await start(hass, aioclient_mock, strings=[{"inverter": "1", "nr": 1, "w": 5}])
     ws = await hass_ws_client(hass)

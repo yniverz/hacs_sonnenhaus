@@ -1,8 +1,8 @@
 // Sonnenhaus card: the 3D house with live values, drawn by the same code as the page of Sonnenhaus. That code and the
 // house come from there (through Home Assistant, see card.py); this file only puts them into a dashboard.
 const TEXT = {
-  en: { waiting: "Loading the house …", lost: "No connection to Sonnenhaus", none: "There is no 3D house. It needs Sonnenhaus 0.10 or newer with a house file.", failed: "The house couldn't be loaded.", height: "Height in pixels (empty: automatic)", headline: "Show the headline" },
-  de: { waiting: "Das Haus wird geladen …", lost: "Keine Verbindung zu Sonnenhaus", none: "Es gibt kein 3D-Haus. Dafür braucht es Sonnenhaus 0.10 oder neuer mit einer Hausdatei.", failed: "Das Haus konnte nicht geladen werden.", height: "Höhe in Pixeln (leer: automatisch)", headline: "Überschrift anzeigen" },
+  en: { waiting: "Loading the house …", lost: "No connection to Sonnenhaus", none: "There is no 3D house. It needs Sonnenhaus 0.10 or newer with a house file.", failed: "The house couldn't be loaded.", height: "Height in pixels (empty: automatic)", headline: "Show the headline", pictures: "Always use ready-made pictures (for slow tablets)" },
+  de: { waiting: "Das Haus wird geladen …", lost: "Keine Verbindung zu Sonnenhaus", none: "Es gibt kein 3D-Haus. Dafür braucht es Sonnenhaus 0.10 oder neuer mit einer Hausdatei.", failed: "Das Haus konnte nicht geladen werden.", height: "Höhe in Pixeln (leer: automatisch)", headline: "Überschrift anzeigen", pictures: "Immer fertige Bilder nehmen (für langsame Tablets)" },
 };
 const langOf = (hass) => ((hass?.locale?.language || hass?.language || "en").startsWith("de") ? "de" : "en");
 
@@ -54,6 +54,21 @@ async function fetchPicture(hass, entry) {
   return { ...p, createStage: stage.createStage, useLang: words.useLang, house: house.default };
 }
 
+// Ready-made pictures, for devices that can't draw the house. An image can't sign in to Home Assistant, so they are fetched
+// first, each once.
+const files = new Map();
+function still(card, entry, name) {
+  const key = `${entry}/${name}`;
+  if (!files.has(key)) {
+    files.set(key, (async () => {
+      const r = await card.hass.fetchWithAuth(`/api/sonnenhaus/stills/${key}`);
+      if (!r.ok) throw new Error(`${name}: status ${r.status}`);
+      return URL.createObjectURL(await r.blob());
+    })().catch((e) => { files.delete(key); throw e; }));
+  }
+  return files.get(key);
+}
+
 class SonnenhausCard extends HTMLElement {
   constructor() {
     super();
@@ -71,14 +86,14 @@ class SonnenhausCard extends HTMLElement {
   static getConfigForm() {
     const text = TEXT[langOf(document.querySelector("home-assistant")?.hass)];
     return {
-      schema: [{ name: "headline", default: true, selector: { boolean: {} } }, { name: "height", selector: { number: { min: 260, max: 1600, mode: "box", unit_of_measurement: "px" } } }],
+      schema: [{ name: "headline", default: true, selector: { boolean: {} } }, { name: "pictures", default: false, selector: { boolean: {} } }, { name: "height", selector: { number: { min: 260, max: 1600, mode: "box", unit_of_measurement: "px" } } }],
       computeLabel: (x) => text[x.name],
     };
   }
 
   setConfig(config) {
     if (config.height != null && !(config.height >= 100 && config.height <= 4000)) throw new Error("height: 100 to 4000");
-    const other = this._config && this._config.entry_id !== config.entry_id;
+    const other = this._config && (this._config.entry_id !== config.entry_id || !!this._config.pictures !== !!config.pictures);
     this._config = config;
     this._arrange();
     if (other) { this._leave(); this._drop(); this._begin(); }
@@ -133,6 +148,7 @@ class SonnenhausCard extends HTMLElement {
       if (!this._here || this._view) return;
       pic.useLang(langOf(this._hass));
       const view = this._view = pic.createStage({
+        pictures: () => (name) => still(this, m.entry_id, name),
         model: () => pic.house, place: () => ({ lat: this._hass.config.latitude, lon: this._hass.config.longitude }),
         room: () => ({ top: 24, bottom: 46, left: 0, right: 0 }), still: matchMedia("(prefers-reduced-motion:reduce)").matches,
         onPick: (k) => { const entityId = this._now?.entities?.[k]; if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })); },
@@ -143,7 +159,7 @@ class SonnenhausCard extends HTMLElement {
       view.tags.classList.add("wait");
       this._arrange();
       try { view.learn(pic.best); } catch { /* no clouds */ }
-      view.start({ onFail: () => { view.el.classList.add("flat"); view.tags.classList.remove("wait"); } });
+      view.start({ easy: !!this._config.pictures, onFail: () => { view.el.classList.add("flat"); view.tags.classList.remove("wait"); } });
       this._draw();
     } catch (e) {
       console.error("sonnenhaus-card", e);
