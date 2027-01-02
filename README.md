@@ -7,6 +7,7 @@ Connects Home Assistant with Sonnenhaus, a page of its own for a house with sola
 - **Card:** the 3D house with live flows, like on the page of Sonnenhaus.
 - **Values for automations:** Sonnenhaus names the values its automations need, such as the power of a wallbox. Here you pick an entity for each.
   Changes are passed on at once. kW and other units of power are converted. If an entity becomes unavailable, the automation pauses.
+- **Consumers:** what you place in the 3D house of Sonnenhaus, such as a wallbox, shows up here as a field of its own: pick the sensor with its power, and the house shows it.
 - **Switches:** one for each automation that was released for Home Assistant in Sonnenhaus.
 
 Home Assistant can't change settings or limits of the inverter. If it is silent for 5 minutes, everything it switched on counts as off.
@@ -50,6 +51,8 @@ sections:
 | `entry_id` | only if there are several Sonnenhaus |
 
 Drag to turn, two fingers or Ctrl + wheel to zoom, tap a number for its history. The sun follows the place set in Home Assistant.
+
+Consumers that were placed in Sonnenhaus (0.20 or newer) are in the card, too; tap one for the history of its sensor.
 
 Devices that can't draw the house in 3D show ready-made pictures of it (Sonnenhaus 0.17 or newer). A computer makes them when somebody opens the
 page of Sonnenhaus there; until then, such devices show the numbers only. The flows are missing in the pictures.

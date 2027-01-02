@@ -15,7 +15,7 @@
       },
       "values": {
         "title": "Values for Sonnenhaus",
-        "description": "Your automations in Sonnenhaus need these values. Pick an entity for each. You can leave one empty and add it later under Configure."
+        "description": "Sonnenhaus wants these values, for its automations or for consumers such as a wallbox that it shows in the house. Pick an entity for each. You can leave one empty and add it later under Configure."
       },
       "reconfigure": {
         "title": "Change the connection",
@@ -54,12 +54,12 @@
     "step": {
       "init": {
         "title": "Values for Sonnenhaus",
-        "description": "Your automations in Sonnenhaus need these values. Pick an entity for each. You can leave one empty and add it later under Configure."
+        "description": "Sonnenhaus wants these values, for its automations or for consumers such as a wallbox that it shows in the house. Pick an entity for each. You can leave one empty and add it later under Configure."
       }
     },
     "abort": {
       "cannot_connect": "Sonnenhaus doesn't answer at this address.",
-      "no_values": "Sonnenhaus doesn't need any values yet. Add them there first: Automation, Values from outside."
+      "no_values": "Sonnenhaus doesn't need any values yet. Add them there first: a new consumer on the start page, or Automation, Values from outside."
     }
   },
   "entity": {
@@ -135,7 +135,7 @@
   "issues": {
     "values_missing": {
       "title": "Sonnenhaus is missing values",
-      "description": "Automations in {title} need values that no entity has been picked for yet: {names}.\n\nGo to Settings, Devices & services, Sonnenhaus, Configure. Until then these automations pause."
+      "description": "{title} wants values that no entity has been picked for yet: {names}.\n\nGo to Settings, Devices & services, Sonnenhaus, Configure. Until then, automations that need them pause, and consumers in the house show no power."
     }
   }
 }

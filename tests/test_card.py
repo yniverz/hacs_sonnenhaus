@@ -82,6 +82,7 @@ async def test_live(hass, aioclient_mock, hass_ws_client):
     e = await event()
     assert e["ok"] and e["entry_id"] == entry.entry_id and e["now"]["pv"] == 1000 and e["strings"][0]["w"] == 5
     assert e["entities"] == {"solar": "sensor.house_solar_power", "house": "sensor.house_house_consumption", "grid": "sensor.house_grid_power", "battery": "sensor.house_battery_power"}
+    assert e["consumers"] == []  # older than 0.20
     # it changes, fails and comes back
     for ok, pv in ((True, 2000), (False, 2000), (True, 3000)):
         aioclient_mock.clear_requests()
@@ -99,3 +100,14 @@ async def test_live(hass, aioclient_mock, hass_ws_client):
     assert (await ws.receive_json())["success"] and await event() == {"ok": False}
     await ws.send_json({"id": 3, "type": "unsubscribe_events", "subscription": 1})
     assert (await ws.receive_json())["success"]
+
+
+async def test_consumers(hass, aioclient_mock, hass_ws_client):
+    """The card draws what was placed in the house, and a tap opens the sensor it was given."""
+    car = {"key": "car", "name": "Wallbox", "shape": "wallbox", "at": [1, 1.5, 6], "wall": True, "w": 3600}
+    await start(hass, aioclient_mock, {"car": "sensor.wallbox"}, inputs=[{"key": "car", "name": "Wallbox", "kind": "power", "unit": "W", "consumer": {"shape": "wallbox"}}], consumers=[car])
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sonnenhaus/live"})
+    assert (await ws.receive_json())["success"]
+    e = (await ws.receive_json())["event"]
+    assert e["consumers"] == [car] and e["entities"]["consumer:car"] == "sensor.wallbox" and e["entities"]["house"] == "sensor.house_house_consumption"

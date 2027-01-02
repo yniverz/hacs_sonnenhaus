@@ -139,11 +139,13 @@ def live(
                 "entry_id": entry.entry_id,
                 "now": data["now"],
                 "strings": data.get("strings", []),
+                "consumers": data.get("consumers", []),  # since 0.20
                 "online": data["online"],
                 "entities": {
                     k: registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{entry.entry_id}_{v}")
                     for k, v in ENTITIES.items()
-                },
+                }
+                | {f"consumer:{k}": v for k, v in coordinator.sources.items()},
             },
         )
 

@@ -180,7 +180,7 @@ class SonnenhausCard extends HTMLElement {
       i.reading.mppt[s.nr - 1] = { w: s.w };
       if (s.w != null) { i.online = true; i.reading.pv += s.w; }
     }
-    view.draw({ ms: Date.now(), ...m.now, strings: this._pic.strings, inverters: inverters.length ? inverters : [{ online: m.online, reading: { mppt: [] } }] });
+    view.draw({ ms: Date.now(), ...m.now, consumers: m.consumers || [], strings: this._pic.strings, inverters: inverters.length ? inverters : [{ online: m.online, reading: { mppt: [] } }] });
   }
 }
 

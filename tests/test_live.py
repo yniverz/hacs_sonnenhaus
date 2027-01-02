@@ -12,6 +12,7 @@ import urllib.request
 import pytest
 import pytest_socket
 from homeassistant import config_entries
+from homeassistant.helpers import issue_registry as ir
 
 BIN = os.environ.get("SONNENHAUS_BIN")
 pytestmark = pytest.mark.skipif(not BIN, reason="needs SONNENHAUS_BIN")
@@ -139,4 +140,36 @@ async def test_everything(hass, server):
     log = [(x["who"], x["what"], x["detail"]) for x in await page("GET", "/audit")]
     assert ("Home Assistant", "switch", "Cars from the grid: on") in log and ("Home Assistant", "switch", "Cars from the grid: off") in log
 
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_consumer(hass, server):
+    """A consumer is placed on the page while this is connected already."""
+    page = lambda *x: hass.async_add_executor_job(server.page, *x)
+    flow = hass.config_entries.flow
+    r = await flow.async_init("sonnenhaus", context={"source": config_entries.SOURCE_USER})
+    r = await flow.async_configure(r["flow_id"], {"url": server.url, "api_key": server.key})
+    assert r["type"] == "create_entry", "nothing is wanted yet"
+    await hass.async_block_till_done()
+    entry = r["result"]
+    assert (await page("GET", "/live"))["home"]
+
+    place = {"shape": "wallbox", "at": [2, 1.5, 6], "wall": True}
+    await page("POST", "/automations", {"rev": 0, "next": 0, "automations": [], "inputs": [{"key": "car", "name": "Wallbox", "kind": "power", "unit": "W", "consumer": place}]})
+    await entry.runtime_data.async_refresh()
+    issue = ir.async_get(hass).async_get_issue("sonnenhaus", f"values_{entry.entry_id}")
+    assert issue and issue.translation_placeholders["names"] == "Wallbox", "Home Assistant says that there is something to pick"
+
+    hass.states.async_set("sensor.wallbox", "3.6", {"unit_of_measurement": "kW"})
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert [str(k) for k in r["data_schema"].schema] == ["Wallbox (W)"]
+    await hass.config_entries.options.async_configure(r["flow_id"], {"Wallbox (W)": "sensor.wallbox"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not ir.async_get(hass).async_get_issue("sonnenhaus", f"values_{entry.entry_id}")
+    (c,) = (await page("GET", "/live"))["consumers"]
+    assert c == {"key": "car", "name": "Wallbox", "w": 3600, **place}
+    hass.states.async_set("sensor.wallbox", "0", {"unit_of_measurement": "kW"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await entry.runtime_data.async_refresh()
+    assert (await page("GET", "/live"))["consumers"][0]["w"] == 0 and entry.runtime_data.data["consumers"][0]["w"] == 0
     assert await hass.config_entries.async_unload(entry.entry_id)

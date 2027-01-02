@@ -15,7 +15,7 @@
       },
       "values": {
         "title": "Werte für Sonnenhaus",
-        "description": "Deine Automationen in Sonnenhaus brauchen diese Werte. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
+        "description": "Sonnenhaus möchte diese Werte haben, für seine Automationen oder für Verbraucher wie eine Wallbox, die es im Haus zeigt. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
       },
       "reconfigure": {
         "title": "Verbindung ändern",
@@ -54,12 +54,12 @@
     "step": {
       "init": {
         "title": "Werte für Sonnenhaus",
-        "description": "Deine Automationen in Sonnenhaus brauchen diese Werte. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
+        "description": "Sonnenhaus möchte diese Werte haben, für seine Automationen oder für Verbraucher wie eine Wallbox, die es im Haus zeigt. Wähle für jeden eine Entität. Du kannst einen leer lassen und später unter Konfigurieren ergänzen."
       }
     },
     "abort": {
       "cannot_connect": "Unter dieser Adresse antwortet kein Sonnenhaus.",
-      "no_values": "Sonnenhaus braucht noch keine Werte. Leg sie zuerst dort an: Automation, Werte von außen."
+      "no_values": "Sonnenhaus braucht noch keine Werte. Leg sie zuerst dort an: einen neuen Verbraucher auf der Startseite oder unter Automation, Werte von außen."
     }
   },
   "entity": {
@@ -135,7 +135,7 @@
   "issues": {
     "values_missing": {
       "title": "Sonnenhaus fehlen Werte",
-      "description": "Automationen in {title} brauchen Werte, für die noch keine Entität gewählt ist: {names}.\n\nGeh auf Einstellungen, Geräte & Dienste, Sonnenhaus, Konfigurieren. Bis dahin pausieren diese Automationen."
+      "description": "{title} möchte Werte haben, für die noch keine Entität gewählt ist: {names}.\n\nGeh auf Einstellungen, Geräte & Dienste, Sonnenhaus, Konfigurieren. Bis dahin pausieren Automationen, die sie brauchen, und Verbraucher im Haus zeigen keine Leistung."
     }
   }
 }
